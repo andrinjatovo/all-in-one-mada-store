@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/madastore/BrandLogo";
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,9 +10,9 @@ import { Printer } from "lucide-react";
 export const Route = createFileRoute("/order/$id/invoice")({
   ssr: false,
   head: () => ({ meta: [
-    { title: "Facture — ALL IN ONE MADA STORE" },
-    { name: "description", content: "Facture de votre commande ALL IN ONE MADA STORE." },
-    { property: "og:title", content: "Facture — ALL IN ONE MADA STORE" },
+    { title: "Facture — MADAO" },
+    { name: "description", content: "Facture de votre commande MADAO." },
+    { property: "og:title", content: "Facture — MADAO" },
     { property: "og:description", content: "Facture de commande." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -59,7 +60,7 @@ function InvoicePage() {
       <article className="space-y-5 rounded-2xl border border-border bg-card p-4 text-sm sm:p-8 print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
           <div>
-            <div className="text-xl font-black">ALL IN ONE MADA STORE 🇲🇬</div>
+            <BrandLogo className="mb-2 h-auto w-52" />
             <div className="text-xs text-muted-foreground">all.in.one.mada.store@gmail.com · 037 63 244 15</div>
           </div>
           <div className="text-right">
@@ -144,7 +145,7 @@ function InvoicePage() {
             </ul>
           </section>
         )}
-        <footer className="border-t border-border pt-3 text-[10px] text-muted-foreground">Facture générée le {new Date().toLocaleString("fr-FR")} à partir des données de la commande. ALL IN ONE MADA STORE agit en tant que marketplace ; le produit est vendu par la boutique indiquée.</footer>
+        <footer className="border-t border-border pt-3 text-[10px] text-muted-foreground">Facture générée le {new Date().toLocaleString("fr-FR")} à partir des données de la commande. MADAO agit en tant que marketplace ; le produit est vendu par la boutique indiquée.</footer>
       </article>
     </div>
   );

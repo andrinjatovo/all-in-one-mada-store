@@ -1,3 +1,4 @@
+import { BrandLogo } from "./BrandLogo";
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -127,6 +128,7 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
 
         <div className="rounded-3xl border border-border bg-card/90 backdrop-blur p-8 shadow-xl animate-mada-fade-up">
           <div className="flex flex-col items-center gap-3 text-center">
+            <BrandLogo className="h-auto w-56" />
             <div
               className={`flex h-14 w-14 items-center justify-center rounded-2xl border-2 ${accentBorder} ${accentText}`}
             >

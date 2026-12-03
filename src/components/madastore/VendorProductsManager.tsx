@@ -579,7 +579,7 @@ export function VendorProductsManager({ vendorId, vendorActive }: { vendorId: st
                   <Link2 className="h-3 w-3" /> {driveBusy ? "Connexion…" : "Connecter mon Google Drive"}
                 </button>
               )}
-              <span>Dossier automatique : ALL IN ONE MADA STORE / Produits.</span>
+              <span>Dossier automatique de vos produits.</span>
             </div>
           </div>
 

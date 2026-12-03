@@ -10,7 +10,7 @@ import { ProfilePanel } from "@/components/madastore/ProfilePanel";
 import { useAuth } from "@/lib/auth";
 import { ShoppingBag, Wallet, Package, MessageCircle, User } from "lucide-react";
 
-export const Route = createFileRoute("/client")({ component: ClientPage });
+export const Route = createFileRoute("/client")({ head: () => ({ meta: [{ title: "Espace Client — MADAO" }, { name: "description", content: "Vos produits, commandes, messages et portefeuille MADAO." }, { property: "og:title", content: "Espace Client — MADAO" }, { property: "og:description", content: "Vos produits, commandes, messages et portefeuille MADAO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: ClientPage });
 
 const TABS = [
   { id: "shop", label: "Shop", icon: <ShoppingBag className="h-5 w-5" /> },

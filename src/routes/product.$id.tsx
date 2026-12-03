@@ -19,9 +19,9 @@ import { computePreorderSplit, formatDateFr, totalPreorderDays, type PreorderInf
 
 export const Route = createFileRoute("/product/$id")({
   head: () => ({ meta: [
-    { title: "Voir le produit — ALL IN ONE MADA STORE" },
-    { name: "description", content: "Prix, variantes, avis vérifiés et livraison d’un produit sur ALL IN ONE MADA STORE." },
-    { property: "og:title", content: "Voir le produit — ALL IN ONE MADA STORE" },
+    { title: "Voir le produit — MADAO" },
+    { name: "description", content: "Prix, variantes, avis vérifiés et livraison d’un produit sur MADAO." },
+    { property: "og:title", content: "Voir le produit — MADAO" },
     { property: "og:description", content: "Découvrez ce produit, ses variantes et les avis clients vérifiés." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

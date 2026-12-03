@@ -1,3 +1,4 @@
+import { BrandLogo } from "./BrandLogo";
 import { Phone, Mail, MessageCircle, Facebook, Heart, ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { LEGAL_DOCS } from "@/lib/legal";
@@ -55,19 +56,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-16">
         {/* Brand */}
         <div className="flex flex-col items-center text-center">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-red text-lg font-black text-primary-foreground shadow-glow-red">
-              M
-            </div>
-            <div className="text-left leading-tight">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-mada-green">
-                ALL IN ONE
-              </div>
-              <div className="text-xl font-black tracking-tight sm:text-2xl">
-                MADA STORE 🇲🇬
-              </div>
-            </div>
-          </div>
+          <BrandLogo className="h-auto w-64 sm:w-80" />
           <p className="mt-5 max-w-md text-sm leading-relaxed text-footer-muted sm:text-base">
             La marketplace 100% Malagasy. Achetez, vendez et développez votre
             activité en toute simplicité.
@@ -174,7 +163,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-footer-border pt-6 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-footer-muted">
-            © {new Date().getFullYear()} ALL IN ONE MADA STORE. Tous droits réservés.
+            © {new Date().getFullYear()} MADAO. Tous droits réservés.
           </p>
           <p className="inline-flex items-center gap-1.5 text-xs text-footer-muted">
             Made with{" "}

@@ -9,7 +9,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 export function SupportChat() {
   const ask = useServerFn(askMadaAI);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Bonjour 👋 Je suis l'assistant **MADA STORE**. Posez-moi votre question (commande, dépôt, livraison...)." },
+    { role: "assistant", content: "Bonjour 👋 Je suis l'assistant **MADAO**. Posez-moi votre question (commande, dépôt, livraison...)." },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

@@ -5,16 +5,16 @@ import { LEGAL_DOCS, LEGAL_REVIEW_NOTICE, formatLegalDate } from "@/lib/legal";
 export const Route = createFileRoute("/legal/")({
   head: () => ({
     meta: [
-      { title: "Informations légales — ALL IN ONE MADA STORE" },
+      { title: "Informations légales — MADAO" },
       {
         name: "description",
         content:
-          "CGU, CGV, politique de confidentialité, livraison et retours, cookies et conditions vendeur de la marketplace ALL IN ONE MADA STORE.",
+          "CGU, CGV, politique de confidentialité, livraison et retours, cookies et conditions vendeur de la marketplace MADAO.",
       },
-      { property: "og:title", content: "Informations légales — ALL IN ONE MADA STORE" },
+      { property: "og:title", content: "Informations légales — MADAO" },
       {
         property: "og:description",
-        content: "Tous les documents juridiques de la marketplace malgache ALL IN ONE MADA STORE.",
+        content: "Tous les documents juridiques de la marketplace malgache MADAO.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -39,7 +39,7 @@ function LegalIndex() {
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Retrouvez ici l'ensemble des documents encadrant l'utilisation de la
-          marketplace ALL IN ONE MADA STORE.
+          marketplace MADAO.
         </p>
 
         <div className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">

@@ -17,7 +17,7 @@ import { Package, ShoppingCart, Wallet, MessageCircle, Sparkles, LifeBuoy, MapPi
 
 type Status = "en_attente" | "actif" | "rejete" | "suspendu";
 
-export const Route = createFileRoute("/vendeur")({ component: VendeurPage });
+export const Route = createFileRoute("/vendeur")({ head: () => ({ meta: [{ title: "Espace Vendeur — MADAO" }, { name: "description", content: "Votre boutique, vos produits et vos commandes MADAO." }, { property: "og:title", content: "Espace Vendeur — MADAO" }, { property: "og:description", content: "Votre boutique, vos produits et vos commandes MADAO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: VendeurPage });
 
 const TABS = [
   { id: "produits", label: "Produits", icon: <Package className="h-5 w-5" /> },

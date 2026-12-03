@@ -9,7 +9,7 @@ import { BackButton } from "@/components/madastore/BackButton";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/order/$id/tracking")({ component: TrackingPage });
+export const Route = createFileRoute("/order/$id/tracking")({ head: () => ({ meta: [{ title: "Suivi de commande — MADAO" }, { name: "description", content: "Suivez la livraison de votre commande MADAO." }, { property: "og:title", content: "Suivi de commande — MADAO" }, { property: "og:description", content: "Suivez la livraison de votre commande MADAO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: TrackingPage });
 
 type OrderDetail = {
   id: string;

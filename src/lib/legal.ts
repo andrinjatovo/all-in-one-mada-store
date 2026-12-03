@@ -34,14 +34,14 @@ export const LEGAL_DOCS: LegalDoc[] = [
     published: "2026-09-18",
     updated: "2026-09-18",
     intro:
-      "Les présentes Conditions Générales d'Utilisation (CGU) encadrent l'accès et l'utilisation de la plateforme ALL IN ONE MADA STORE. En créant un compte, vous déclarez les avoir lues et acceptées.",
+      "Les présentes Conditions Générales d'Utilisation (CGU) encadrent l'accès et l'utilisation de la plateforme MADAO. En créant un compte, vous déclarez les avoir lues et acceptées.",
     sections: [
       {
         id: "presentation",
         title: "1. Présentation de la plateforme",
         body: [
-          "ALL IN ONE MADA STORE est une marketplace en ligne destinée au marché malgache. Elle met en relation des vendeurs indépendants et des clients, et fournit les outils techniques nécessaires à cette mise en relation : catalogue produits, messagerie, portefeuille interne, suivi de livraison et support.",
-          "ALL IN ONE MADA STORE n'est pas le vendeur des produits proposés, sauf mention explicite contraire sur une fiche produit. Chaque vendeur reste responsable des produits qu'il publie et vend.",
+          "MADAO est une marketplace en ligne destinée au marché malgache. Elle met en relation des vendeurs indépendants et des clients, et fournit les outils techniques nécessaires à cette mise en relation : catalogue produits, messagerie, portefeuille interne, suivi de livraison et support.",
+          "MADAO n'est pas le vendeur des produits proposés, sauf mention explicite contraire sur une fiche produit. Chaque vendeur reste responsable des produits qu'il publie et vend.",
         ],
       },
       {
@@ -156,7 +156,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
         id: "pi",
         title: "16. Propriété intellectuelle",
         body: [
-          "La marque, le design, les textes et le code de la plateforme appartiennent à ALL IN ONE MADA STORE. Les contenus publiés par les vendeurs restent leur propriété ; ils concèdent à la plateforme une licence d'affichage et de promotion limitée à l'exploitation du service.",
+          "La marque, le design, les textes et le code de la plateforme appartiennent à MADAO. Les contenus publiés par les vendeurs restent leur propriété ; ils concèdent à la plateforme une licence d'affichage et de promotion limitée à l'exploitation du service.",
         ],
       },
       {
@@ -195,7 +195,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     published: "2026-09-18",
     updated: "2026-09-18",
     intro:
-      "Les présentes Conditions Générales de Vente (CGV) encadrent les ventes conclues entre un vendeur inscrit sur ALL IN ONE MADA STORE et un client, via la plateforme.",
+      "Les présentes Conditions Générales de Vente (CGV) encadrent les ventes conclues entre un vendeur inscrit sur MADAO et un client, via la plateforme.",
     sections: [
       {
         id: "commande",
@@ -311,7 +311,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     published: "2026-09-18",
     updated: "2026-09-18",
     intro:
-      "Cette politique explique quelles données personnelles ALL IN ONE MADA STORE collecte, pourquoi, comment elles sont utilisées, qui peut y accéder et comment exercer vos droits.",
+      "Cette politique explique quelles données personnelles MADAO collecte, pourquoi, comment elles sont utilisées, qui peut y accéder et comment exercer vos droits.",
     sections: [
       {
         id: "donnees",
@@ -409,7 +409,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     published: "2026-09-18",
     updated: "2026-09-18",
     intro:
-      "Cette politique précise le fonctionnement des livraisons, des retours et des remboursements sur ALL IN ONE MADA STORE. Elle complète les CGV et ne réduit pas vos droits légaux.",
+      "Cette politique précise le fonctionnement des livraisons, des retours et des remboursements sur MADAO. Elle complète les CGV et ne réduit pas vos droits légaux.",
     sections: [
       {
         id: "frais",
@@ -489,7 +489,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     published: "2026-09-18",
     updated: "2026-09-18",
     intro:
-      "ALL IN ONE MADA STORE utilise un nombre limité de technologies de stockage local, nécessaires au fonctionnement du service.",
+      "MADAO utilise un nombre limité de technologies de stockage local, nécessaires au fonctionnement du service.",
     sections: [
       {
         id: "usage",
@@ -528,7 +528,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     published: "2026-09-18",
     updated: "2026-09-18",
     intro:
-      "Ces conditions s'appliquent à tout utilisateur exerçant une activité de vente sur ALL IN ONE MADA STORE. Elles complètent les CGU et les CGV.",
+      "Ces conditions s'appliquent à tout utilisateur exerçant une activité de vente sur MADAO. Elles complètent les CGU et les CGV.",
     sections: [
       {
         id: "publication",

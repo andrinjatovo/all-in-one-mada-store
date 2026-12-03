@@ -5,9 +5,9 @@ import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/conversation/$id")({
   head: () => ({ meta: [
-    { title: "Conversation boutique — ALL IN ONE MADA STORE" },
+    { title: "Conversation boutique — MADAO" },
     { name: "description", content: "Échangez directement avec une boutique." },
-    { property: "og:title", content: "Conversation boutique — ALL IN ONE MADA STORE" },
+    { property: "og:title", content: "Conversation boutique — MADAO" },
     { property: "og:description", content: "Messagerie sécurisée de la marketplace." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

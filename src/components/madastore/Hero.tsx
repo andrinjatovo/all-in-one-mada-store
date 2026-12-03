@@ -1,3 +1,4 @@
+import { BrandLogo } from "./BrandLogo";
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag, Store, ShieldCheck, Truck, MessageCircle, Sparkles } from "lucide-react";
 
@@ -14,13 +15,7 @@ export function Hero() {
           <div className="relative">
             <div className="absolute inset-0 bg-gradient-mada blur-2xl opacity-50 animate-mada-glow" />
             <div className="relative flex items-center gap-3 rounded-2xl bg-card/80 backdrop-blur px-6 py-3 shadow-glow-red animate-mada-float">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-red text-primary-foreground font-black text-xl">
-                M
-              </div>
-              <div className="text-left leading-tight">
-                <div className="text-xs font-medium tracking-widest text-mada-green">ALL IN ONE</div>
-                <div className="text-lg font-black tracking-tight text-foreground">MADA STORE 🇲🇬</div>
-              </div>
+              <BrandLogo className="h-auto w-56 sm:w-72" />
             </div>
           </div>
         </div>

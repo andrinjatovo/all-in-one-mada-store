@@ -54,7 +54,7 @@ export function VendorTermsGate({ userId, children }: { userId: string; children
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        Avant de vendre sur ALL IN ONE MADA STORE, vous devez accepter les règles
+        Avant de vendre sur MADAO, vous devez accepter les règles
         marketplace portant notamment sur :
       </p>
       <ul className="mt-3 space-y-1.5">

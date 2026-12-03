@@ -8,9 +8,9 @@ import { formatMGA } from "@/components/madastore/Money";
 
 export const Route = createFileRoute("/shop/$vendorId")({
   head: () => ({ meta: [
-    { title: "Boutique vendeur — ALL IN ONE MADA STORE" },
-    { name: "description", content: "Découvrez une boutique et ses produits sur ALL IN ONE MADA STORE." },
-    { property: "og:title", content: "Boutique vendeur — ALL IN ONE MADA STORE" },
+    { title: "Boutique vendeur — MADAO" },
+    { name: "description", content: "Découvrez une boutique et ses produits sur MADAO." },
+    { property: "og:title", content: "Boutique vendeur — MADAO" },
     { property: "og:description", content: "Produits, avis et informations publiques de la boutique." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

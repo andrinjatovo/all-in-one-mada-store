@@ -13,6 +13,7 @@ import { AdminVendorApplications, AdminVendorSettings } from "@/components/madas
 import { AdminWalletPanel } from "@/components/madastore/AdminWalletPanel";
 
 export const Route = createFileRoute("/admin")({
+  head: () => ({ meta: [{ title: "Administration — MADAO" }, { name: "description", content: "Gestion sécurisée de la marketplace MADAO." }, { property: "og:title", content: "Administration — MADAO" }, { property: "og:description", content: "Gestion sécurisée de la marketplace MADAO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   component: AdminPage,
 });
 
@@ -34,7 +35,7 @@ function AdminPage() {
     <ProtectedShell expectedRole="admin" title="Admin Console">
       <div className="mb-4 rounded-2xl bg-gradient-red p-5 text-primary-foreground shadow-glow-red">
         <h1 className="text-xl font-black">🔒 Console Administrateur</h1>
-        <p className="text-xs opacity-90">Contrôle total de la plateforme ALL IN ONE MADA STORE</p>
+        <p className="text-xs opacity-90">Contrôle total de la plateforme MADAO</p>
       </div>
       <TabNav tabs={TABS} active={tab} onChange={setTab} />
       <div className="mt-2 pb-2">

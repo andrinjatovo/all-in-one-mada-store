@@ -8,12 +8,12 @@ export const Route = createFileRoute("/legal/$slug")({
     if (!doc) {
       return {
         meta: [
-          { title: "Document introuvable — ALL IN ONE MADA STORE" },
+          { title: "Document introuvable — MADAO" },
           { name: "robots", content: "noindex" },
         ],
       };
     }
-    const title = `${doc.title} — ALL IN ONE MADA STORE`;
+    const title = `${doc.title} — MADAO`;
     return {
       meta: [
         { title },

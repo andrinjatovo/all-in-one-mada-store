@@ -1,3 +1,4 @@
+import { BrandLogo } from "./BrandLogo";
 import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -45,13 +46,10 @@ export function ProtectedShell({ expectedRole, title, children }: Props) {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card sticky top-0 z-30 backdrop-blur">
         <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-red text-primary-foreground font-black">
-              M
-            </div>
-            <div className="leading-tight">
-              <div className="text-[10px] font-medium tracking-widest text-mada-green">ALL IN ONE</div>
-              <div className="text-sm font-black">{title}</div>
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="min-w-0">
+              <BrandLogo className="h-auto w-32 sm:w-44" />
+              <div className="mt-1 max-w-44 truncate text-sm font-black">{title}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">

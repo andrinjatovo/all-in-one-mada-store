@@ -35,9 +35,9 @@ import {
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Mon panier — ALL IN ONE MADA STORE" },
+      { title: "Mon panier — MADAO" },
       { name: "description", content: "Sélectionnez vos produits, appliquez vos coupons et payez en toute sécurité." },
-      { property: "og:title", content: "Mon panier — ALL IN ONE MADA STORE" },
+      { property: "og:title", content: "Mon panier — MADAO" },
       { property: "og:description", content: "Sélectionnez vos produits, appliquez vos coupons et payez en toute sécurité." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -6,10 +6,10 @@ export const Route = createFileRoute("/oauth/google-drive/return")({
   component: DriveReturn,
   head: () => ({
     meta: [
-      { title: "Connexion Google Drive · ALL IN ONE MADA STORE" },
+      { title: "Connexion Google Drive · MADAO" },
       { name: "description", content: "Finalisation de la connexion Google Drive du vendeur." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Connexion Google Drive" },
+      { property: "og:title", content: "Connexion Google Drive · MADAO" },
       { property: "og:description", content: "Finalisation de la connexion Google Drive du vendeur." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
