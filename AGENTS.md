@@ -8,3 +8,4 @@
 - Database payment scenarios live in `tests/db/*.sql` as DO blocks that always end with an exception (full rollback); run them with the SQL tool and read the PASS/FAIL list from the error message.
 
 - Render platform branding through the shared BrandLogo component and asset pointers; keep local resized app icons in public so favicon and manifest discovery stay reliable.
+- Keep email confirmation and recovery in Cloud Auth; public callbacks revalidate users, never assign roles, and persist signup legal-version snapshots only after confirmation. Hosted token expiry and server rate limits remain authoritative; browser cooldowns are UX only.

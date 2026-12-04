@@ -1,10 +1,14 @@
 import { BrandLogo } from "./BrandLogo";
-import { useState, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { dashboardPathForRole, type AppRole } from "@/lib/auth";
-import { recordAcceptances } from "@/lib/legal-acceptance";
+import { docVersion } from "@/lib/legal";
+import { confirmedSessionDestination } from "@/lib/auth-session";
+import { authErrorMessage, emailCooldownRemaining, emailRequestKey, passwordValidation } from "@/lib/auth-flow";
+import { Button } from "@/components/ui/button";
+import { AuthPasswordField } from "./AuthPasswordField";
+import { AuthRecoveryForm } from "./AuthRecoveryForm";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
 const LEGAL_CHECKS = [
@@ -27,9 +31,18 @@ interface Props {
 }
 
 export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
-  const navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot" | "verify">("login");
   const [loading, setLoading] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
+  const [formError, setFormError] = useState("");
+  const [remaining, setRemaining] = useState(0);
+  const [verificationEmail, setVerificationEmail] = useState("");
+  useEffect(() => {
+    const tick = () => setRemaining(emailCooldownRemaining(Number(window.localStorage.getItem(emailRequestKey("signup")))));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // common
   const [email, setEmail] = useState("");
@@ -61,59 +74,67 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return;
+    setFormError("");
+    if (mode === "signup") {
+      const validation = passwordValidation(password, confirmation);
+      if (validation) { setFormError(validation); return; }
+      if (emailCooldownRemaining(Number(window.localStorage.getItem(emailRequestKey("signup")))) > 0) {
+        setFormError("Veuillez patienter avant de demander un nouvel e-mail."); return;
+      }
+    }
     setLoading(true);
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        // Fetch role to redirect properly
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error("Connexion échouée");
-        const { data: roles } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id);
-        const priority: AppRole[] = ["admin", "vendeur", "client"];
-        const role = priority.find((r) => roles?.some((x) => x.role === r)) ?? null;
-        toast.success("Connecté avec succès");
-        const intendedPath = window.sessionStorage.getItem("mada-return-after-login");
-        if (intendedPath?.startsWith("/") && !intendedPath.startsWith("//")) {
-          window.sessionStorage.removeItem("mada-return-after-login");
-          window.location.assign(intendedPath);
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) {
+          setFormError(authErrorMessage(error, "Adresse e-mail ou mot de passe incorrect."));
+          if (error.code === "email_not_confirmed") setVerificationEmail(email.trim());
           return;
         }
-        navigate({ to: dashboardPathForRole(role) });
-      } else {
+        const destination = await confirmedSessionDestination();
+        toast.success("Connecté avec succès");
+        window.location.assign(destination);
+      } else if (mode === "signup") {
         if (!allAccepted) throw new Error("Veuillez accepter les conditions obligatoires");
         const metadata =
           variant === "vendeur"
             ? { role: "vendeur", shop_name: shopName, phone }
             : { role: "client", full_name: fullName, phone, address };
         const { data: signUpData, error } = await supabase.auth.signUp({
-          email,
+          email: email.trim(),
           password,
-          options: { data: metadata, emailRedirectTo: window.location.origin },
+          options: { data: { ...metadata, signup_legal_acceptances: LEGAL_CHECKS.map((check) => ({ doc_key: check.key, version: docVersion(check.key) })) }, emailRedirectTo: `${window.location.origin}/auth/confirm` },
         });
-        if (error) throw error;
+        if (error) { setFormError(authErrorMessage(error, "Impossible de créer le compte. Réessayez plus tard ou utilisez la récupération du mot de passe.")); return; }
+        window.localStorage.setItem(emailRequestKey("signup"), String(Date.now()));
+        setRemaining(emailCooldownRemaining(Date.now()));
         if (signUpData.user && signUpData.session) {
-          await recordAcceptances(
-            signUpData.user.id,
-            LEGAL_CHECKS.map((c) => c.key),
-          );
+          window.location.assign(await confirmedSessionDestination());
+          return;
         }
-        toast.success(
-          variant === "vendeur"
-            ? "Compte créé. En attente de validation par l'admin."
-            : "Compte créé. Vous êtes connecté !",
-        );
-        navigate({ to: variant === "vendeur" ? "/vendeur" : "/client" });
+        setVerificationEmail(email.trim());
+        setPassword(""); setConfirmation(""); setMode("verify");
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur inconnue";
-      toast.error(msg);
+      setFormError(msg);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function resendConfirmation() {
+    if (loading || emailCooldownRemaining(Number(window.localStorage.getItem(emailRequestKey("signup")))) > 0) return;
+    setLoading(true); setFormError("");
+    window.localStorage.setItem(emailRequestKey("signup"), String(Date.now()));
+    setRemaining(emailCooldownRemaining(Date.now()));
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email: verificationEmail, options: { emailRedirectTo: `${window.location.origin}/auth/confirm` } });
+      if (error) { setFormError(authErrorMessage(error, "La demande n'a pas pu aboutir. Réessayez plus tard.")); return; }
+      toast.success("Si une confirmation est nécessaire, un nouvel e-mail vous sera envoyé.");
+    } catch { setFormError("Connexion indisponible. Réessayez plus tard."); }
+    finally { setLoading(false); }
   }
 
   return (
@@ -139,12 +160,14 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
           </div>
 
           {/* Tabs */}
-          <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+          {(mode === "login" || mode === "signup") && <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
             {(["login", "signup"] as const).map((m) => (
-              <button
+              <Button
                 key={m}
                 type="button"
-                onClick={() => setMode(m)}
+                disabled={loading}
+                variant="ghost"
+                onClick={() => { setMode(m); setFormError(""); }}
                 className={`rounded-lg py-2 text-sm font-semibold transition-all ${
                   mode === m
                     ? "bg-card text-foreground shadow-sm"
@@ -152,11 +175,20 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
                 }`}
               >
                 {m === "login" ? "Connexion" : "Inscription"}
-              </button>
+              </Button>
             ))}
-          </div>
+          </div>}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {mode === "forgot" && <AuthRecoveryForm initialEmail={email} onBack={() => { setMode("login"); setFormError(""); }} />}
+          {mode === "verify" && <div className="mt-6 space-y-4">
+            <h2 className="text-lg font-bold">Vérifiez votre adresse e-mail</h2>
+            <p role="status" className="text-sm text-muted-foreground">Si une confirmation est nécessaire pour {verificationEmail}, un e-mail vous sera envoyé. Ouvrez son lien pour activer votre compte. Vérifiez aussi vos courriers indésirables.</p>
+            {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+            <Button type="button" disabled={loading || remaining > 0} onClick={resendConfirmation} className="h-auto w-full whitespace-normal py-3">{remaining > 0 ? `Renvoyer dans ${remaining} s` : "Renvoyer l'e-mail de confirmation"}</Button>
+            <Button variant="link" className="w-full" onClick={() => { setMode("login"); setFormError(""); }}>Retour à la connexion</Button>
+          </div>}
+
+          {(mode === "login" || mode === "signup") && <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {mode === "signup" && variant === "client" && (
               <Field label="Nom complet" required>
                 <input
@@ -212,17 +244,13 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
               </Field>
             )}
 
-            <Field label="Mot de passe" required>
-              <input
-                required
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="input"
-                minLength={6}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-              />
-            </Field>
+            <AuthPasswordField label="Mot de passe" value={password} onChange={setPassword} disabled={loading}
+              minLength={mode === "signup" ? 6 : undefined} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+            {mode === "login" && <div className="flex flex-col items-end gap-1">
+              <Button type="button" variant="link" className={`h-auto p-0 text-sm ${accentText}`} disabled={loading} onClick={() => { setMode("forgot"); setFormError(""); }}>Mot de passe oublié ?</Button>
+              {verificationEmail && <Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-sm" disabled={loading} onClick={() => { setMode("verify"); setFormError(""); }}>Renvoyer l'e-mail de confirmation</Button>}
+            </div>}
+            {mode === "signup" && <AuthPasswordField label="Confirmer le mot de passe" value={confirmation} onChange={setConfirmation} autoComplete="new-password" minLength={6} disabled={loading} />}
 
             {mode === "signup" && (
               <div className="space-y-2.5 rounded-xl border border-border bg-muted/40 p-3.5">
@@ -260,14 +288,15 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
               </div>
             )}
 
-            <button
+            {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+            <Button
               type="submit"
-              disabled={loading || (mode === "signup" && !allAccepted)}
-              className={`w-full rounded-xl ${accentBtn} px-6 py-3.5 text-base font-bold text-primary-foreground transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed`}
+              disabled={loading || (mode === "signup" && (!allAccepted || remaining > 0))}
+              className={`h-auto w-full whitespace-normal rounded-xl ${accentBtn} px-6 py-3.5 text-base font-bold text-primary-foreground transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed`}
             >
-              {loading ? "Patientez..." : mode === "login" ? "Se connecter" : "Créer mon compte"}
-            </button>
-          </form>
+              {loading ? "Patientez..." : mode === "login" ? "Se connecter" : remaining > 0 ? `Réessayer dans ${remaining} s` : "Créer mon compte"}
+            </Button>
+          </form>}
 
           {variant === "vendeur" && mode === "signup" && (
             <p className="mt-4 text-xs text-center text-muted-foreground">
@@ -284,6 +313,7 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
           border-radius: 0.75rem;
           border: 1px solid var(--color-border);
           background: var(--color-background);
+          color: var(--color-foreground);
           font-size: 0.95rem;
           transition: all 0.15s;
         }

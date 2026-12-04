@@ -1,5 +1,13 @@
 # Catalogue vendeur, IA et achats « Sur commande »
 
+# Authentification Client et Vendeur
+
+- [ ] Afficher/masquer les mots de passe et confirmer le mot de passe à l'inscription
+- [ ] Récupération publique et sécurisée du mot de passe
+- [ ] Confirmation e-mail sans connexion prématurée et préservation des acceptations légales
+- [ ] Codes e-mail : bloqué en attente d'un domaine d'envoi vérifié
+- [ ] Tests des règles et essais mobile/ordinateur ; essais avec comptes et boîte e-mail autorisés
+
 - [x] Auditer produits, commandes, wallets et fonctions de paiement existants
 - [x] Base : disponibilité produit, infos sur commande, avance max admin, champs commande
 - [x] Sécurité : création directe de commandes et modification des montants bloquées

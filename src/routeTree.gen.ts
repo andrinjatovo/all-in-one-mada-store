@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ClientRouteImport } from './routes/client'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as VendeurRouteImport } from './routes/vendeur'
 import { Route as AuthClientRouteImport } from './routes/auth/client'
+import { Route as AuthConfirmRouteImport } from './routes/auth/confirm'
 import { Route as AuthVendeurRouteImport } from './routes/auth/vendeur'
 import { Route as ConversationIdRouteImport } from './routes/conversation.$id'
 import { Route as LegalIndexRouteImport } from './routes/legal/index'
@@ -45,6 +47,11 @@ const ClientRoute = ClientRouteImport.update({
   path: '/client',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VendeurRoute = VendeurRouteImport.update({
   id: '/vendeur',
   path: '/vendeur',
@@ -53,6 +60,11 @@ const VendeurRoute = VendeurRouteImport.update({
 const AuthClientRoute = AuthClientRouteImport.update({
   id: '/auth/client',
   path: '/auth/client',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthConfirmRoute = AuthConfirmRouteImport.update({
+  id: '/auth/confirm',
+  path: '/auth/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthVendeurRoute = AuthVendeurRouteImport.update({
@@ -106,8 +118,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/client': typeof ClientRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/vendeur': typeof VendeurRoute
   '/auth/client': typeof AuthClientRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/auth/vendeur': typeof AuthVendeurRoute
   '/conversation/$id': typeof ConversationIdRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -123,8 +137,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/client': typeof ClientRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/vendeur': typeof VendeurRoute
   '/auth/client': typeof AuthClientRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/auth/vendeur': typeof AuthVendeurRoute
   '/conversation/$id': typeof ConversationIdRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -141,8 +157,10 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/client': typeof ClientRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/vendeur': typeof VendeurRoute
   '/auth/client': typeof AuthClientRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/auth/vendeur': typeof AuthVendeurRoute
   '/conversation/$id': typeof ConversationIdRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -160,8 +178,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/client'
+    | '/reset-password'
     | '/vendeur'
     | '/auth/client'
+    | '/auth/confirm'
     | '/auth/vendeur'
     | '/conversation/$id'
     | '/legal/$slug'
@@ -177,8 +197,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/client'
+    | '/reset-password'
     | '/vendeur'
     | '/auth/client'
+    | '/auth/confirm'
     | '/auth/vendeur'
     | '/conversation/$id'
     | '/legal/$slug'
@@ -194,8 +216,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/client'
+    | '/reset-password'
     | '/vendeur'
     | '/auth/client'
+    | '/auth/confirm'
     | '/auth/vendeur'
     | '/conversation/$id'
     | '/legal/$slug'
@@ -212,8 +236,10 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CartRoute: typeof CartRoute
   ClientRoute: typeof ClientRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   VendeurRoute: typeof VendeurRoute
   AuthClientRoute: typeof AuthClientRoute
+  AuthConfirmRoute: typeof AuthConfirmRoute
   AuthVendeurRoute: typeof AuthVendeurRoute
   ConversationIdRoute: typeof ConversationIdRoute
   LegalSlugRoute: typeof LegalSlugRoute
@@ -255,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vendeur': {
       id: '/vendeur'
       path: '/vendeur'
@@ -267,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/client'
       fullPath: '/auth/client'
       preLoaderRoute: typeof AuthClientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/confirm': {
+      id: '/auth/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/vendeur': {
@@ -340,8 +380,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CartRoute: CartRoute,
   ClientRoute: ClientRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   VendeurRoute: VendeurRoute,
   AuthClientRoute: AuthClientRoute,
+  AuthConfirmRoute: AuthConfirmRoute,
   AuthVendeurRoute: AuthVendeurRoute,
   ConversationIdRoute: ConversationIdRoute,
   LegalSlugRoute: LegalSlugRoute,
