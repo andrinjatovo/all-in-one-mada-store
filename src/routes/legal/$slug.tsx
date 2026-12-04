@@ -29,7 +29,7 @@ export const Route = createFileRoute("/legal/$slug")({
     if (!LEGAL_BY_SLUG[params.slug]) throw notFound();
     return null;
   },
-  notFoundComponent: LegalNotFound,
+  notFoundComponent: () => <LegalNotFound />,
   component: LegalDocPage,
 });
 

@@ -1,12 +1,15 @@
-# Catalogue vendeur, IA et achats « Sur commande »
-
 # Authentification Client et Vendeur
 
-- [ ] Afficher/masquer les mots de passe et confirmer le mot de passe à l'inscription
-- [ ] Récupération publique et sécurisée du mot de passe
-- [ ] Confirmation e-mail sans connexion prématurée et préservation des acceptations légales
-- [ ] Codes e-mail : bloqué en attente d'un domaine d'envoi vérifié
-- [ ] Tests des règles et essais mobile/ordinateur ; essais avec comptes et boîte e-mail autorisés
+- [x] Afficher/masquer les mots de passe et confirmer le mot de passe à l'inscription
+- [x] Formulaire de récupération et page publique de nouveau mot de passe ; demande réelle HTTP 200 avec adresse inexistante
+- [x] Confirmation e-mail par lien sans connexion prématurée et reprise des versions juridiques après confirmation
+- [x] 9 tests d'authentification + 7 tests de non-régression ; formulaires Client/Vendeur mobile/ordinateur
+- [x] Compte Client temporaire connecté ; accès au changement refusé sans lien et avec faux jetons
+- [ ] Codes e-mail : bloqué en attente d'un domaine d'envoi complet, possédé et vérifié (« MADAOshop » seul n'est pas un domaine complet)
+- [ ] Connexion par mot de passe de comptes Client/Vendeur existants, réception/confirmation réelle, code valide/incorrect/expiré, renvoi et récupération complète : accès aux comptes et boîte e-mail de test non disponible
+- [ ] Vérifier/configurer expiration OTP et limitation des tentatives côté service : réglages hébergés non exposés aux outils ; propriétaire via More → Users → Auth settings → Email
+
+# Catalogue vendeur, IA et achats « Sur commande »
 
 - [x] Auditer produits, commandes, wallets et fonctions de paiement existants
 - [x] Base : disponibilité produit, infos sur commande, avance max admin, champs commande

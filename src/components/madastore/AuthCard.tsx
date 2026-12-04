@@ -245,7 +245,7 @@ export function AuthCard({ variant, title, subtitle, accent, icon }: Props) {
             )}
 
             <AuthPasswordField label="Mot de passe" value={password} onChange={setPassword} disabled={loading}
-              minLength={mode === "signup" ? 6 : undefined} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+              {...(mode === "signup" ? { minLength: 6 } : {})} autoComplete={mode === "login" ? "current-password" : "new-password"} />
             {mode === "login" && <div className="flex flex-col items-end gap-1">
               <Button type="button" variant="link" className={`h-auto p-0 text-sm ${accentText}`} disabled={loading} onClick={() => { setMode("forgot"); setFormError(""); }}>Mot de passe oublié ?</Button>
               {verificationEmail && <Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-sm" disabled={loading} onClick={() => { setMode("verify"); setFormError(""); }}>Renvoyer l'e-mail de confirmation</Button>}

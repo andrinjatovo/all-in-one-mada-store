@@ -52,8 +52,8 @@ function ResetPassword() {
       }
       // The SDK consumes implicit recovery tokens and revalidates the session.
       if (hash.get("type") === "recovery" && hash.get("access_token") && hash.get("refresh_token")) {
-        const { error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) throw sessionError;
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !session || session.access_token !== hash.get("access_token")) throw new Error("Lien invalide");
         await allowRecovery();
         return;
       }
