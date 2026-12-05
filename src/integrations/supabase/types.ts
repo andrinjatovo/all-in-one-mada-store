@@ -1619,6 +1619,18 @@ export type Database = {
         }
         Returns: string
       }
+      public_storefront: {
+        Args: {
+          _category?: string
+          _limit?: number
+          _offset?: number
+          _product_id?: string
+          _q?: string
+          _tab?: string
+          _vendor_id?: string
+        }
+        Returns: Json
+      }
       request_withdrawal: {
         Args: {
           _account: string

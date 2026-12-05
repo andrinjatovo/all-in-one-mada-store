@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, Package, ShoppingBag } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { readStorefront } from "@/lib/storefront";
 import { BackButton } from "@/components/madastore/BackButton";
 import { Stars } from "@/components/madastore/ProductReviews";
 import { formatMGA } from "@/components/madastore/Money";
@@ -25,10 +25,7 @@ function ShopPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      supabase.from("vendor_profiles").select("id,shop_name,logo_url,banner_url,description,created_at,rating_avg,rating_count").eq("id", vendorId).eq("status", "actif").maybeSingle(),
-      supabase.from("products").select("id,title,images,price_mga,discount_percent,promo_until,sold_count").eq("vendor_id", vendorId).eq("is_active", true).order("created_at", { ascending: false }),
-    ]).then(([profile, productRows]) => { setShop(profile.data); setProducts(productRows.data ?? []); setLoading(false); });
+    readStorefront({ _vendor_id: vendorId, _limit: 100 }).then((data) => { setShop(data.shop); setProducts(data.products); }).catch(() => setShop(null)).finally(() => setLoading(false));
   }, [vendorId]);
 
   if (loading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Chargement de la boutique…</div>;

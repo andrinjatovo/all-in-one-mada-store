@@ -1,5 +1,13 @@
 # Authentification Client et Vendeur
 
+# Mode public MADAO
+
+- [ ] Rétablir accueil Boutique, catalogue et catégories sans compte
+- [ ] Fiches et boutiques publiques avec projection excluant les données privées
+- [ ] Options publiques et conservation de la sélection après connexion
+- [ ] Contrôler protections commandes/wallets et tester mobile/ordinateur, liens et variantes
+
+
 - [x] Afficher/masquer les mots de passe et confirmer le mot de passe à l'inscription
 - [x] Formulaire de récupération et page publique de nouveau mot de passe ; demande réelle HTTP 200 avec adresse inexistante
 - [x] Confirmation e-mail par lien sans connexion prématurée et reprise des versions juridiques après confirmation

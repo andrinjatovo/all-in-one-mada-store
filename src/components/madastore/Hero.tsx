@@ -44,7 +44,7 @@ export function Hero() {
           style={{ animationDelay: "0.5s" }}
         >
           <Link
-            to="/auth/client"
+            to="/client"
             className="group relative inline-flex flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl bg-gradient-red px-10 py-5 text-primary-foreground shadow-glow-red transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_80px_-20px_color-mix(in_oklab,var(--mada-red)_70%,transparent)] active:scale-[0.98]"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />

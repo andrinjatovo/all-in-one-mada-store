@@ -6,6 +6,8 @@ import { formatMGA } from "./Money";
 import { Search, ShoppingCart, Camera, X, Loader2, Flame, Ticket, Zap, Sparkles, TrendingUp, BadgePercent } from "lucide-react";
 import { analyzeProductImage } from "@/lib/image-search.functions";
 import { toast } from "sonner";
+import { useAuth } from "@/lib/auth";
+import { readStorefront } from "@/lib/storefront";
 
 type Product = {
   id: string;
@@ -44,6 +46,7 @@ function computeFinal(p: any): Product {
 }
 
 export function MarketplaceFeed() {
+  const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [cats, setCats] = useState<Category[]>([]);
   const [cat, setCat] = useState<string | null>(null);
@@ -61,14 +64,14 @@ export function MarketplaceFeed() {
   const analyze = useServerFn(analyzeProductImage);
 
   useEffect(() => {
-    supabase.from("categories").select("*").then((r) => setCats((r.data ?? []) as Category[]));
+    readStorefront({ _limit: 1 }).then((r) => setCats(r.categories)).catch(() => {});
     refreshCart();
     const handler = () => refreshCart();
     window.addEventListener("dago-cart-changed", handler);
     // Coupons de fidélité : générés en arrière-plan (aucun affichage)
-    supabase.rpc("grant_loyalty_coupons" as any).then(() => {});
+    if (user) supabase.rpc("grant_loyalty_coupons" as any).then(() => {});
     return () => window.removeEventListener("dago-cart-changed", handler);
-  }, []);
+  }, [user?.id]);
 
   function refreshCart() {
     try {
@@ -89,6 +92,10 @@ export function MarketplaceFeed() {
   // Repli : requête directe sur les produits (jamais de page vide si des produits existent)
   const fallbackPage = useCallback(
     async (offset: number): Promise<Product[]> => {
+      if (!user) {
+        const data = await readStorefront({ _offset: offset, _limit: PAGE_SIZE, ...(cat ? { _category: cat } : {}), ...(qd ? { _q: qd } : {}) });
+        return data.products;
+      }
       let query = supabase
         .from("products")
         .select("id,title,price_mga,images,category_id,discount_percent,promo_until,sold_count,view_count,click_count,created_at")
@@ -102,12 +109,18 @@ export function MarketplaceFeed() {
       const { data } = await query;
       return ((data ?? []) as any[]).map(computeFinal);
     },
-    [cat, qd],
+    [cat, qd, user?.id],
   );
 
   const fetchPage = useCallback(
     async (offset: number, replace: boolean) => {
       let list: Product[] = [];
+      if (!user) {
+        try {
+          const data = await readStorefront({ _tab: tab, _offset: offset, _limit: PAGE_SIZE, ...(cat ? { _category: cat } : {}), ...(qd ? { _q: qd } : {}) });
+          list = data.products;
+        } catch (error) { toast.error(error instanceof Error ? error.message : "Catalogue indisponible"); }
+      } else {
       const { data, error } = await supabase.rpc("feed_products" as any, {
         _tab: tab,
         _category: cat,
@@ -123,6 +136,7 @@ export function MarketplaceFeed() {
       if (list.length === 0 && replace) {
         list = await fallbackPage(offset);
       }
+      }
       setHasMore(list.length === PAGE_SIZE);
       setProducts((prev) => {
         if (replace) return list;
@@ -130,7 +144,7 @@ export function MarketplaceFeed() {
         return [...prev, ...list.filter((p) => !seen.has(p.id))];
       });
     },
-    [cat, qd, tab, fallbackPage],
+    [cat, qd, tab, fallbackPage, user?.id],
   );
 
   useEffect(() => {
@@ -141,9 +155,9 @@ export function MarketplaceFeed() {
 
   // Enregistre la recherche pour l'IA de recommandation
   useEffect(() => {
-    if (!qd) return;
+    if (!qd || !user) return;
     supabase.rpc("track_event" as any, { _event_type: "search", _query: qd } as any).then(() => {});
-  }, [qd]);
+  }, [qd, user?.id]);
 
 
   useEffect(() => {
@@ -221,7 +235,7 @@ export function MarketplaceFeed() {
           />
           <button
             type="button"
-            onClick={() => fileRef.current?.click()}
+            onClick={() => user ? fileRef.current?.click() : toast.info("Connectez-vous pour utiliser la recherche par image.")}
             disabled={imgSearching}
             title="Recherche par image"
             className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-mada-red disabled:opacity-50"
@@ -275,7 +289,7 @@ export function MarketplaceFeed() {
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
             {products.map((p) => (
-              <ProductCard key={p.id} p={p} />
+              <ProductCard key={p.id} p={p} signedIn={!!user} />
             ))}
           </div>
           <div ref={sentinelRef} className="flex h-12 items-center justify-center text-xs text-muted-foreground">
@@ -287,7 +301,7 @@ export function MarketplaceFeed() {
   );
 }
 
-function ProductCard({ p }: { p: Product }) {
+function ProductCard({ p, signedIn }: { p: Product; signedIn: boolean }) {
   const promo = p.discount_percent > 0 && (!p.promo_until || new Date(p.promo_until) > new Date());
   const flash = promo && p.discount_percent >= 20 && !!p.promo_until;
   return (
@@ -295,6 +309,7 @@ function ProductCard({ p }: { p: Product }) {
       to="/product/$id"
       params={{ id: p.id }}
       onClick={() => {
+        if (!signedIn) return;
         supabase.rpc("increment_product_click" as any, { _product_id: p.id } as any).then(() => {});
         supabase.rpc("track_event" as any, { _event_type: "click", _product_id: p.id } as any).then(() => {});
       }}
