@@ -10,3 +10,4 @@
 - Render platform branding through the shared BrandLogo component and asset pointers; keep local resized app icons in public so favicon and manifest discovery stay reliable.
 - Keep email confirmation and recovery in Cloud Auth; public callbacks revalidate users, never assign roles, and persist signup legal-version snapshots only after confirmation. Hosted token expiry and server rate limits remain authoritative; browser cooldowns are UX only.
 - Use the shared logoutToEntry helper for account exit controls to cancel requests, clear private cache and replace navigation with the entry page consistently.
+- Keep product-chat automatic answers deterministic from freshly read product fields in authenticated server functions; persist paired questions/answers separately with participant-only reads and service-only writes so neither party can impersonate automation or alter ordinary chat behavior.

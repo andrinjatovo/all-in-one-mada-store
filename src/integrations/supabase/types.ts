@@ -752,6 +752,61 @@ export type Database = {
           },
         ]
       }
+      product_chat_answers: {
+        Row: {
+          answer: string
+          client_id: string
+          conversation_id: string
+          created_at: string
+          id: string
+          product_id: string
+          product_title: string
+          question: string
+          question_key: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          client_id: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+          product_title: string
+          question: string
+          question_key: string
+          request_id: string
+        }
+        Update: {
+          answer?: string
+          client_id?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          product_title?: string
+          question?: string
+          question_key?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_chat_answers_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_chat_answers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_comments: {
         Row: {
           author_name: string | null
@@ -1531,6 +1586,27 @@ export type Database = {
         }[]
       }
       get_order_invoice: { Args: { _order_id: string }; Returns: Json }
+      get_product_chat_answers: {
+        Args: { _conversation_id: string }
+        Returns: {
+          answer: string
+          client_id: string
+          conversation_id: string
+          created_at: string
+          id: string
+          product_id: string
+          product_title: string
+          question: string
+          question_key: string
+          request_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "product_chat_answers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_shared_product: { Args: { _id: string }; Returns: Json }
       grant_loyalty_coupons: {
         Args: Record<PropertyKey, never>
@@ -1643,6 +1719,36 @@ export type Database = {
       respond_price_offer: {
         Args: { _action: string; _counter_price?: number; _offer_id: string }
         Returns: string
+      }
+      save_product_chat_answer: {
+        Args: {
+          _answer: string
+          _client_id: string
+          _conversation_id: string
+          _key: string
+          _product_id: string
+          _question: string
+          _request_id: string
+          _title: string
+        }
+        Returns: {
+          answer: string
+          client_id: string
+          conversation_id: string
+          created_at: string
+          id: string
+          product_id: string
+          product_title: string
+          question: string
+          question_key: string
+          request_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "product_chat_answers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       submit_vendor_application: {
         Args: Record<PropertyKey, never>

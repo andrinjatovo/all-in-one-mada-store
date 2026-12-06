@@ -3,11 +3,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Send, Image as ImageIcon, ArrowLeft, Handshake } from "lucide-react";
 import { NegotiateModal, OfferCard, type Offer } from "./PriceNegotiation";
+import { ProductQuestionSuggestions } from "./ProductQuestionSuggestions";
+import type { Database } from "@/integrations/supabase/types";
 
 type Conv = { id: string; client_id: string; vendor_id: string; last_message_at: string };
 type Msg = { id: string; sender_id: string; content: string | null; image_url: string | null; created_at: string };
+type AutomaticAnswer = Database["public"]["Tables"]["product_chat_answers"]["Row"];
 
-export function MessagesPanel({ userId, initialConversationId }: { userId: string; initialConversationId?: string }) {
+export function MessagesPanel({ userId, initialConversationId, productId }: { userId: string; initialConversationId?: string; productId?: string }) {
   const [convs, setConvs] = useState<Conv[]>([]);
   const [selected, setSelected] = useState<Conv | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -16,6 +19,7 @@ export function MessagesPanel({ userId, initialConversationId }: { userId: strin
   const [offers, setOffers] = useState<Offer[]>([]);
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [negotiate, setNegotiate] = useState(false);
+  const [answers, setAnswers] = useState<AutomaticAnswer[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
 
   async function loadConvs() {
@@ -78,9 +82,27 @@ export function MessagesPanel({ userId, initialConversationId }: { userId: strin
     };
   }, [selected]);
 
+  async function loadAnswers(conversationId: string) {
+    const { data, error } = await supabase.rpc("get_product_chat_answers", { _conversation_id: conversationId });
+    if (!error) setAnswers(data ?? []);
+  }
+
+  useEffect(() => {
+    setAnswers([]);
+    if (!selected) return;
+    let active = true;
+    const refresh = async () => {
+      const { data, error } = await supabase.rpc("get_product_chat_answers", { _conversation_id: selected.id });
+      if (active && !error) setAnswers(data ?? []);
+    };
+    void refresh();
+    const interval = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 5000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [selected]);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [msgs]);
+  }, [msgs, answers]);
 
   async function send(imageUrl?: string) {
     if (!selected) return;
@@ -116,6 +138,7 @@ export function MessagesPanel({ userId, initialConversationId }: { userId: strin
           </button>
           <div className="text-sm font-bold">{labels[selected.client_id === userId ? selected.vendor_id : selected.client_id] ?? "Conversation"}</div>
         </div>
+        {selected.client_id === userId && productId && selected.id === initialConversationId && <ProductQuestionSuggestions key={`${selected.id}-${productId}`} conversationId={selected.id} productId={productId} onAnswered={() => { void loadAnswers(selected.id); }} />}
         <div className="flex-1 space-y-2 overflow-y-auto p-4">
           {offers.filter((o) => o.status !== "remplace").length > 0 && (
             <div className="space-y-2 pb-2">
@@ -124,7 +147,21 @@ export function MessagesPanel({ userId, initialConversationId }: { userId: strin
               ))}
             </div>
           )}
-          {msgs.map((m) => (
+          {[...msgs.map(m => ({ kind: "message" as const, item: m })), ...answers.map(a => ({ kind: "answer" as const, item: a }))].sort((a, b) => a.item.created_at.localeCompare(b.item.created_at)).map(entry => entry.kind === "answer" ? (
+            <div key={`answer-${entry.item.id}`} className="space-y-2">
+              <div className={`flex ${entry.item.client_id === userId ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${entry.item.client_id === userId ? "bg-mada-red text-primary-foreground" : "bg-muted"}`}>
+                  <div className="mb-1 break-words text-[10px] opacity-70">{entry.item.product_title}</div>
+                  <div className="break-words">{entry.item.question}</div>
+                </div>
+              </div>
+              <div className="max-w-[85%] rounded-lg border border-border bg-muted px-3 py-2 text-sm">
+                <div className="mb-1 text-[10px] font-semibold text-mada-green">Réponse automatique · fiche produit</div>
+                <div className="whitespace-pre-line break-words">{entry.item.answer}</div>
+                <div className="mt-1 text-[9px] text-muted-foreground">{new Date(entry.item.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div>
+              </div>
+            </div>
+          ) : ((m: Msg) => (
             <div key={m.id} className={`flex ${m.sender_id === userId ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${m.sender_id === userId ? "bg-mada-red text-primary-foreground rounded-br-sm" : "bg-muted rounded-bl-sm"}`}>
                 {m.image_url && <img src={m.image_url} alt="" className="mb-1 max-h-60 rounded-lg" />}
@@ -132,7 +169,7 @@ export function MessagesPanel({ userId, initialConversationId }: { userId: strin
                 <div className="mt-0.5 text-[9px] opacity-70">{new Date(m.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div>
               </div>
             </div>
-          ))}
+          ))(entry.item))}
           <div ref={endRef} />
         </div>
         <div className="flex items-center gap-2 border-t border-border p-3">
@@ -150,7 +187,7 @@ export function MessagesPanel({ userId, initialConversationId }: { userId: strin
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             placeholder="Message..."
-            className="flex-1 rounded-xl border border-border bg-background px-4 py-2 text-sm outline-none focus:border-mada-red"
+            className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-2 text-sm outline-none focus:border-mada-red"
           />
           <button onClick={() => send()} className="rounded-xl bg-mada-red p-2 text-primary-foreground">
             <Send className="h-4 w-4" />

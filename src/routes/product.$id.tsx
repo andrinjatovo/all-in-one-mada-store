@@ -219,7 +219,7 @@ function ProductPage() {
       if (error) return toast.error(error.message);
       conversationId = created.id;
     }
-    navigate({ to: "/conversation/$id", params: { id: conversationId } });
+    navigate({ to: "/conversation/$id", params: { id: conversationId }, search: { product: id } });
   }
 
   async function toggleReaction(next: "like" | "love") {
