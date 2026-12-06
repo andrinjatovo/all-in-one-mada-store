@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth, dashboardPathForRole, type AppRole } from "@/lib/auth";
 import { LogOut } from "lucide-react";
 import { NotificationsBell } from "./NotificationsBell";
+import { useQueryClient } from "@tanstack/react-query";
+import { logoutToEntry } from "@/lib/logout";
 
 interface Props {
   expectedRole: AppRole;
@@ -16,6 +18,7 @@ interface Props {
 export function ProtectedShell({ expectedRole, title, children }: Props) {
   const { user, role, loading } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (loading) return;
@@ -29,9 +32,11 @@ export function ProtectedShell({ expectedRole, title, children }: Props) {
   }, [user, role, loading, expectedRole, navigate]);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    toast.success("Déconnecté");
-    navigate({ to: "/" });
+    try {
+      await logoutToEntry(queryClient);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Déconnexion impossible.");
+    }
   }
 
   if (loading || !user || (role && role !== expectedRole)) {

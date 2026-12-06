@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/madastore/Hero";
 import { Footer } from "@/components/madastore/Footer";
-import { MarketplaceFeed } from "@/components/madastore/MarketplaceFeed";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +27,6 @@ function Index() {
   return (
     <main className="min-h-screen bg-background">
       <Hero />
-      <section aria-label="Boutique" className="mx-auto max-w-7xl px-6 py-8"><MarketplaceFeed /></section>
       <Footer />
     </main>
   );

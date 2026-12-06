@@ -2,10 +2,10 @@
 
 # Mode public MADAO
 
-- [ ] Rétablir accueil Boutique, catalogue et catégories sans compte
-- [ ] Fiches et boutiques publiques avec projection excluant les données privées
-- [ ] Options publiques et conservation de la sélection après connexion
-- [ ] Contrôler protections commandes/wallets et tester mobile/ordinateur, liens et variantes
+- [x] Correction prioritaire : accueil extérieur sans catalogue ; catalogue conservé dans l'Espace Client
+- [x] Retour à l'accueil d'accès après les deux boutons de déconnexion (compte Client temporaire)
+- [x] Visiteur et entrée Client vérifiés mobile/ordinateur : aucun produit sur /, 24 produits sur /client ; deux déconnexions et actualisation vérifiées ; 11 tests réussis ; aucune modification des données
+- [ ] Connexion par mot de passe des comptes Client et Vendeur existants : non testée, accès aux comptes non disponible ; formulaires vérifiés seulement
 
 
 - [x] Afficher/masquer les mots de passe et confirmer le mot de passe à l'inscription

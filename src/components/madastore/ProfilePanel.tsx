@@ -9,6 +9,8 @@ import { useTheme } from "@/lib/theme";
 import { toast } from "sonner";
 import { CouponsPanel } from "./CouponsPanel";
 import { LegalPanel } from "./LegalPanel";
+import { useQueryClient } from "@tanstack/react-query";
+import { logoutToEntry } from "@/lib/logout";
 
 type View = "home" | "addresses" | "ai" | "support" | "coupons" | "legal";
 
@@ -16,11 +18,14 @@ export function ProfilePanel({ userId }: { userId: string }) {
   const [view, setView] = useState<View>("home");
   const { user } = useAuth();
   const { mode, setTheme } = useTheme();
+  const queryClient = useQueryClient();
 
   async function logout() {
-    const { error } = await supabase.auth.signOut();
-    if (error) return toast.error(error.message);
-    window.location.href = "/";
+    try {
+      await logoutToEntry(queryClient);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Déconnexion impossible.");
+    }
   }
 
   if (view !== "home") {
