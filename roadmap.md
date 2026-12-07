@@ -2,9 +2,9 @@
 
 # Questions-réponses produit
 
-- [ ] Suggestions adaptées aux données produit et contexte conservé depuis la fiche
-- [ ] Réponses automatiques enregistrées, identifiées et visibles aux deux participants
-- [ ] Tests des réponses, des accès et de la conversation normale sur mobile/ordinateur
+- [x] Suggestions adaptées aux données produit et contexte conservé depuis la fiche
+- [x] Réponses automatiques enregistrées, identifiées et visibles aux deux participants
+- [x] 13 tests de réponses + 7 tests de non-régression ; Client temporaire : ouverture depuis produit, réponse réelle, message personnel et actualisation mobile/ordinateur ; Vendeur temporaire : lecture et réponse normale persistée ; accès visiteurs/écriture directe révoqués
 
 # Mode public MADAO
 

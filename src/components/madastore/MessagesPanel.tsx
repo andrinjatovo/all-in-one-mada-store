@@ -102,7 +102,7 @@ export function MessagesPanel({ userId, initialConversationId, productId }: { us
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [msgs, answers]);
+  }, [msgs, answers.length]);
 
   async function send(imageUrl?: string) {
     if (!selected) return;
@@ -139,7 +139,7 @@ export function MessagesPanel({ userId, initialConversationId, productId }: { us
           <div className="text-sm font-bold">{labels[selected.client_id === userId ? selected.vendor_id : selected.client_id] ?? "Conversation"}</div>
         </div>
         {selected.client_id === userId && productId && selected.id === initialConversationId && <ProductQuestionSuggestions key={`${selected.id}-${productId}`} conversationId={selected.id} productId={productId} onAnswered={() => { void loadAnswers(selected.id); }} />}
-        <div className="flex-1 space-y-2 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
           {offers.filter((o) => o.status !== "remplace").length > 0 && (
             <div className="space-y-2 pb-2">
               {offers.filter((o) => o.status !== "remplace").map((o) => (

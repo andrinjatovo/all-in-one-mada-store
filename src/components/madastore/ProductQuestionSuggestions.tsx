@@ -28,7 +28,7 @@ export function ProductQuestionSuggestions({ conversationId, productId, onAnswer
     } catch (err) { toast.error(err instanceof Error ? err.message : "Réponse indisponible."); }
     finally { setPending(null); }
   }
-  return <section className="border-b border-border px-3 py-2" aria-label="Questions sur le produit">
+  return <section className="shrink-0 border-b border-border px-3 py-2" aria-label="Questions sur le produit">
     <div className="mb-2 flex items-center gap-2 text-xs font-semibold"><MessageCircleQuestion className="h-4 w-4 shrink-0 text-mada-green" /><span className="min-w-0 break-words">{data?.title ?? "Questions produit"}</span></div>
     {error ? <div className="text-xs text-muted-foreground">{error} <Button variant="link" size="sm" onClick={() => setRetry(v => v + 1)}>Réessayer</Button></div> : !data ? <Loader2 aria-label="Chargement des questions" className="h-4 w-4 animate-spin" /> : <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
       {data.questions.map(q => <Button key={q.key} variant="outline" size="sm" disabled={pending !== null} className="h-auto max-w-full whitespace-normal py-2 text-left text-xs" onClick={() => select(q.key)}>{pending === q.key && <Loader2 className="h-3 w-3 animate-spin" />}{q.label}</Button>)}
