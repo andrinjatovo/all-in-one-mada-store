@@ -70,7 +70,7 @@ export function CouponsPanel({ userId }: { userId: string }) {
         <Ticket className="mx-auto h-8 w-8 text-muted-foreground" />
         <div className="mt-2 text-sm font-bold">Aucun coupon pour le moment</div>
         <p className="mt-1 text-xs text-muted-foreground">
-          Parcourez la boutique et passez commande : des coupons de fidélité de 1% à 5% vous sont offerts automatiquement.
+          Après vos achats livrés et confirmés, des coupons de fidélité de 1% à 5% peuvent vous être offerts automatiquement.
         </p>
       </div>
     );

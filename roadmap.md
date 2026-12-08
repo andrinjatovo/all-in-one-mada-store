@@ -5,7 +5,8 @@
 - [x] Bloquer l'usurpation du support et l'auto-approbation vendeur
 - [x] Sécuriser le masquage des commandes et les compteurs produits
 - [x] Vérifier les adresses et calculer la livraison au paiement, y compris le panier groupé
-- [ ] Coupons : accord demandé pour fonder les droits sur les achats livrés plutôt que les interactions déclarées
+- [x] Coupons : attribution et pourcentage fondés sur les achats payés, livrés et confirmés ; interactions limitées à la personnalisation, coupons existants conservés
+- [x] Coupons : 15 scénarios de sécurité annulés après exécution, 31 tests unitaires, essai Client connecté sur écran téléphone avec fausses consultations et actualisation ; appels depuis le catalogue et le profil, panier, paiements et absence de tâche planifiée vérifiés
 - [x] 15 scénarios sécurité exécutés avec succès + privilège du paiement ancien vérifié ; 17 scénarios de paiement protégé vérifiés (plafond du scénario fixé temporairement à 30 %, plafond actuel 50 % conservé) ; 26 tests unitaires réussis ; données SQL annulées
 - [x] Panier mobile connecté : requête réelle, refus de solde insuffisant et conservation de l'article ; aucune erreur navigateur ; adresse fictive supprimée ; contrôle de sécurité de base sans signalement ; 11 signalements sélectionnés marqués corrigés, coupon laissé actif
 
