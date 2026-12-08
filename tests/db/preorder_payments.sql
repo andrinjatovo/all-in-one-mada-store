@@ -8,11 +8,16 @@ DECLARE
   _vendor uuid := 'cc7a85f4-03dd-4a33-9252-c5a503e4b204';
   _admin  uuid := '293f0731-7113-46df-bdbd-379811daa0f7';
   _prod   uuid := 'ea268712-b73d-49fc-a06f-81000096d52b';
+  _address uuid := gen_random_uuid();
   _o uuid; _o2 uuid; _o3 uuid; _o4 uuid;
   _r public.orders;
   _vb0 bigint; _vb1 bigint; _vb2 bigint; _cb0 bigint; _cb1 bigint; _n int;
   _log text := '';
 BEGIN
+  UPDATE public.app_settings SET max_advance_percent=30 WHERE id=1;
+  UPDATE public.vendor_profiles SET shipping_base_mga=0, shipping_zones='[]' WHERE id=_vendor;
+  INSERT INTO public.addresses(id,user_id,full_name,phone,province,region,city,quartier,street,latitude,longitude)
+  VALUES(_address,_client,'Test','0340000000','Antananarivo','Analamanga','Antananarivo','Test','Test',-18.9,47.5);
   DELETE FROM public.coupons WHERE user_id = _client; -- coupons hors scénario (rollback final)
   UPDATE public.wallets SET balance_mga = 1000000 WHERE user_id = _client;
 
@@ -35,7 +40,7 @@ BEGIN
 
   -- Commande 1 : flux complet
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _client, 'role', 'authenticated')::text, true);
-  _o := public.place_order_v3(_prod, 1, 'Test', NULL, 0, NULL, NULL, NULL, NULL);
+  _o := public.place_order_v3(_prod, 1, 'Test', _address, 0, NULL, NULL, NULL, NULL);
   SELECT * INTO _r FROM public.orders WHERE id=_o;
   _log := _log || CASE WHEN _r.fulfillment_type='sur_commande' AND _r.total_mga=100000 AND _r.advance_mga=30000 AND _r.auto_release_at IS NULL
                        THEN 'PASS R3 avance 30000/100000; ' ELSE 'FAIL R3 '||_r.advance_mga||'/'||_r.total_mga||'; ' END;
@@ -91,7 +96,7 @@ BEGIN
 
   -- Commande 2 : annulation client avant acceptation => remboursement total
   SELECT balance_mga INTO _cb0 FROM public.wallets WHERE user_id=_client;
-  _o2 := public.place_order_v3(_prod, 1, 'Test', NULL, 0, NULL, NULL, NULL, NULL);
+  _o2 := public.place_order_v3(_prod, 1, 'Test', _address, 0, NULL, NULL, NULL, NULL);
   PERFORM public.client_cancel_order(_o2, 'test');
   SELECT balance_mga INTO _cb1 FROM public.wallets WHERE user_id=_client;
   _log := _log || CASE WHEN _cb1 = _cb0 THEN 'PASS R12 annulation client; ' ELSE 'FAIL R12 '||(_cb1-_cb0)||'; ' END;
@@ -99,7 +104,7 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN _log := _log || 'PASS R13; '; END;
 
   -- Commande 3 : vendeur annule après avance => avance restituée, client remboursé à 100 %
-  _o3 := public.place_order_v3(_prod, 1, 'Test', NULL, 0, NULL, NULL, NULL, NULL);
+  _o3 := public.place_order_v3(_prod, 1, 'Test', _address, 0, NULL, NULL, NULL, NULL);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _vendor, 'role', 'authenticated')::text, true);
   SELECT balance_mga INTO _vb0 FROM public.wallets WHERE user_id=_vendor;
   PERFORM public.vendor_decide_order(_o3, true, NULL);
@@ -110,7 +115,7 @@ BEGIN
 
   -- Commande 4 : litige => confirmation bloquée, arbitrage admin rembourse le solde protégé
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _client, 'role', 'authenticated')::text, true);
-  _o4 := public.place_order_v3(_prod, 1, 'Test', NULL, 0, NULL, NULL, NULL, NULL);
+  _o4 := public.place_order_v3(_prod, 1, 'Test', _address, 0, NULL, NULL, NULL, NULL);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _vendor, 'role', 'authenticated')::text, true);
   PERFORM public.vendor_decide_order(_o4, true, NULL);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _client, 'role', 'authenticated')::text, true);

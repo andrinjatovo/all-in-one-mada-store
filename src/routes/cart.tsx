@@ -161,14 +161,11 @@ function CartPage() {
   async function pay() {
     if (!user) return;
     if (selected.length === 0) return toast.error("Sélectionnez au moins un produit");
-    if (!address) return toast.error("Adresse requise");
+    if (!address?.id) return toast.error("Adresse requise");
     if (!canPay) return toast.error("Calcul de livraison incomplet");
     setPaying(true);
     const done: number[] = [];
-    let couponUsed = false;
-    for (let k = 0; k < selected.length; k++) {
-      const it = selected[k];
-      const q = quotes[it.vendor_id];
+    const lines = selected.map((it, k) => {
       const note = [
         it.color && `Couleur: ${it.color}`,
         it.size && `Taille: ${it.size}`,
@@ -179,31 +176,35 @@ function CartPage() {
       const addrText = `${address.full_name} · ${address.phone} · ${[address.street, address.quartier, address.city, address.province]
         .filter(Boolean)
         .join(", ")}${note ? " | " + note : ""}`;
-      // Le premier article de chaque vendeur porte les frais de livraison
-      const shouldChargeShipping = selected.findIndex((x) => x.vendor_id === it.vendor_id) === k;
       const applyCoupon =
-        !couponUsed && activeCoupon && eligibility?.ok && eligibility.lineIndex === k ? activeCoupon.id : null;
-      const { error } = await supabase.rpc("place_order_v3" as any, {
-        _product_id: it.product_id,
-        _quantity: it.qty,
-        _address: addrText,
-        _address_id: address.id,
-        _delivery_fee: shouldChargeShipping ? q?.fee_mga ?? 0 : 0,
-        _delivery_km: q?.km ?? null,
-        _delivery_days_min: q?.days_min ?? null,
-        _delivery_days_max: q?.days_max ?? null,
-        _coupon_id: applyCoupon,
-      });
-      if (error) {
-        const msg = error.message.includes("insufficient balance")
-          ? "Solde insuffisant. Rechargez votre wallet."
-          : error.message.includes("insufficient stock")
-            ? "Stock insuffisant."
-            : error.message;
-        toast.error(`${it.title}: ${msg}`);
-      } else {
-        if (applyCoupon) couponUsed = true;
-        done.push(selectedIdx[k]);
+        activeCoupon && eligibility?.ok && eligibility.lineIndex === k ? activeCoupon.id : null;
+      return { product_id: it.product_id, quantity: it.qty, address: addrText, coupon_id: applyCoupon };
+    });
+    const { data, error } = await supabase.rpc("checkout_cart", {
+      _lines: lines,
+      _address_id: address.id,
+    });
+    if (error) {
+      toast.error("Paiement impossible. Vérifiez votre adresse et réessayez.");
+    } else if (Array.isArray(data)) {
+      for (const result of data) {
+        if (!result || typeof result !== "object" || Array.isArray(result)) continue;
+        const k = result["index"];
+        if (typeof k !== "number") continue;
+        const it = selected[k];
+        const originalIndex = selectedIdx[k];
+        if (!it || originalIndex === undefined) continue;
+        const failure = result["error"];
+        if (typeof failure === "string") {
+          const msg = failure.includes("insufficient balance")
+            ? "Solde insuffisant. Rechargez votre wallet."
+            : failure.includes("insufficient stock")
+              ? "Stock insuffisant."
+              : failure;
+          toast.error(`${it.title}: ${msg}`);
+        } else if (typeof result["order_id"] === "string") {
+          done.push(originalIndex);
+        }
       }
     }
     setPaying(false);

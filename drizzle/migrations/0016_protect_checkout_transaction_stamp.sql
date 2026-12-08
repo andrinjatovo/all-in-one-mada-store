@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.guard_checkout_stamp() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF current_user IN ('authenticated','anon') AND NEW.checkout_transaction_id IS DISTINCT FROM OLD.checkout_transaction_id THEN RAISE EXCEPTION 'Modification interdite'; END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.guard_checkout_stamp() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER orders_guard_checkout_stamp BEFORE UPDATE OF checkout_transaction_id ON public.orders FOR EACH ROW EXECUTE FUNCTION public.guard_checkout_stamp();

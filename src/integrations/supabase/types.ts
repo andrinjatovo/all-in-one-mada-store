@@ -465,6 +465,7 @@ export type Database = {
           advance_released_mga: number
           auto_release_at: string | null
           buyer_confirmed_at: string | null
+          checkout_transaction_id: number | null
           client_hidden: boolean
           client_id: string
           commission_mga: number
@@ -527,6 +528,7 @@ export type Database = {
           advance_released_mga?: number
           auto_release_at?: string | null
           buyer_confirmed_at?: string | null
+          checkout_transaction_id?: number | null
           client_hidden?: boolean
           client_id: string
           commission_mga?: number
@@ -588,6 +590,7 @@ export type Database = {
           advance_released_mga?: number
           auto_release_at?: string | null
           buyer_confirmed_at?: string | null
+          checkout_transaction_id?: number | null
           client_hidden?: boolean
           client_id?: string
           commission_mga?: number
@@ -834,6 +837,36 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      product_daily_interactions: {
+        Row: {
+          day: string
+          kind: string
+          product_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          kind: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          kind?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_daily_interactions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       product_likes: {
         Row: {
@@ -1550,6 +1583,10 @@ export type Database = {
         Returns: undefined
       }
       auto_release_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      checkout_cart: {
+        Args: { _address_id: string; _lines: Json }
+        Returns: Json
+      }
       client_cancel_order: {
         Args: { _order_id: string; _reason?: string }
         Returns: number
@@ -1711,6 +1748,10 @@ export type Database = {
         }
         Returns: Json
       }
+      record_product_interaction: {
+        Args: { _kind: string; _product_id: string }
+        Returns: undefined
+      }
       request_withdrawal: {
         Args: {
           _account: string
@@ -1753,6 +1794,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      secure_order_shipping: {
+        Args: { _address_id: string; _vendor_id: string }
+        Returns: number
       }
       submit_vendor_application: {
         Args: Record<PropertyKey, never>
