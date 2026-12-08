@@ -7,7 +7,7 @@ import { confirmedSessionDestination } from "./auth-session";
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.stubGlobal("window", { sessionStorage: { getItem: mocks.storageGet, removeItem: mocks.storageRemove } });
+  vi.stubGlobal("window", { sessionStorage: { getItem: mocks.storageGet, removeItem: mocks.storageRemove }, localStorage: { getItem: () => null, removeItem: () => undefined } });
 });
 
 describe("confirmation et permissions existantes", () => {

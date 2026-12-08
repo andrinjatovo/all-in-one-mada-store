@@ -20,8 +20,10 @@ export function useMarketplaceRules(): MarketplaceRules {
       .select("commission_rate,max_advance_percent")
       .eq("id", 1)
       .maybeSingle()
-      .then(({ data }) => {
-        if (data) setRules({ commissionRate: Number(data.commission_rate) || 0, maxAdvancePercent: Number(data.max_advance_percent) || 0 });
+      .then(async ({ data }) => {
+        // Visiteur sans compte : seules ces deux règles publiques sont lisibles.
+        const row = data ?? ((await supabase.rpc("public_marketplace_rules" as any)).data as { commission_rate: number; max_advance_percent: number } | null);
+        if (row) setRules({ commissionRate: Number(row.commission_rate) || 0, maxAdvancePercent: Number(row.max_advance_percent) || 0 });
       });
   }, []);
   return rules;

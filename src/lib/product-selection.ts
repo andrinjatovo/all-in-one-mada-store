@@ -1,5 +1,6 @@
 export type ProductSelection = { productId: string; imageIndex: number; qty: number; color: string | null; size: string | null; unit: string | null; mode: "buy" | "cart" };
 export const PRODUCT_SELECTION_KEY = "mada-product-selection";
+export const RETURN_AFTER_LOGIN_KEY = "mada-return-after-login";
 
 export function parseProductSelection(raw: string | null, productId: string): ProductSelection | null {
   if (!raw) return null;

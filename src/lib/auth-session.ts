@@ -28,7 +28,9 @@ export async function confirmedSessionDestination(): Promise<string> {
   if (roleError) throw new Error("Impossible de charger votre espace. Réessayez.");
   const priority: AppRole[] = ["admin", "vendeur", "client"];
   const role = priority.find((candidate) => roles?.some((row) => row.role === candidate)) ?? null;
-  const intended = safeLoginDestination(window.sessionStorage.getItem("mada-return-after-login"));
+  // localStorage sert de secours quand le lien de confirmation s'ouvre dans un nouvel onglet.
+  const intended = safeLoginDestination(window.sessionStorage.getItem("mada-return-after-login") ?? window.localStorage.getItem("mada-return-after-login"));
   window.sessionStorage.removeItem("mada-return-after-login");
+  window.localStorage.removeItem("mada-return-after-login");
   return intended ?? dashboardPathForRole(role);
 }

@@ -75,7 +75,10 @@ function CartPage() {
   }, [reload]);
 
   useEffect(() => {
-    if (!authLoading && !user) navigate({ to: "/auth/client" });
+    if (!authLoading && !user) {
+      window.sessionStorage.setItem("mada-return-after-login", "/cart");
+      navigate({ to: "/auth/client" });
+    }
   }, [authLoading, user, navigate]);
 
   // Coupons du client

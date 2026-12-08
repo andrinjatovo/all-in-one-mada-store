@@ -1695,6 +1695,10 @@ export type Database = {
         }
         Returns: string
       }
+      public_marketplace_rules: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       public_storefront: {
         Args: {
           _category?: string

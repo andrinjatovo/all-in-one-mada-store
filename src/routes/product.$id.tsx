@@ -15,6 +15,8 @@ import { ProductShare } from "@/components/madastore/ProductShare";
 import { ProductReviews, Stars } from "@/components/madastore/ProductReviews";
 import { Button } from "@/components/ui/button";
 import { useMarketplaceRules } from "@/components/madastore/ProductAvailabilityEditor";
+import { readStorefront } from "@/lib/storefront";
+import { PRODUCT_SELECTION_KEY, RETURN_AFTER_LOGIN_KEY, parseProductSelection, type ProductSelection } from "@/lib/product-selection";
 import { computePreorderSplit, formatDateFr, totalPreorderDays, type PreorderInfo } from "@/lib/preorder";
 
 export const Route = createFileRoute("/product/$id")({
@@ -76,11 +78,24 @@ function ProductPage() {
   const [buying, setBuying] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
+    let cancelled = false;
     (async () => {
+      if (!user) {
+        // Mode invité : lecture limitée aux champs publics du produit et de sa boutique.
+        const guest = await readStorefront({ _product_id: id, _limit: 1 }).catch(() => null);
+        if (cancelled) return;
+        setP(guest?.product ?? null);
+        setVendor(guest?.shop ?? null);
+        setLoading(false);
+        return;
+      }
       const { data } = await supabase.from("products").select("*").eq("id", id).eq("is_active", true).maybeSingle();
+      if (cancelled) return;
       setP(data);
       if (data) {
         const { data: v } = await supabase.from("vendor_profiles").select("id,shop_name,phone,logo_url,description,created_at,rating_avg,rating_count").eq("id", data.vendor_id).maybeSingle();
+        if (cancelled) return;
         setVendor(v);
         supabase.rpc("increment_product_view" as any, { _product_id: id } as any).then(() => {});
         supabase.rpc("track_event" as any, { _event_type: "view", _product_id: id } as any).then(() => {});
@@ -88,23 +103,55 @@ function ProductPage() {
       }
       setLoading(false);
     })();
-  }, [id]);
+    return () => { cancelled = true; };
+  }, [id, authLoading, user?.id]);
 
   // Temps passé sur la fiche produit → apprentissage IA
   useEffect(() => {
     const start = Date.now();
     return () => {
       const ms = Date.now() - start;
-      if (ms > 2000) {
+      if (ms > 2000 && user) {
         supabase
           .rpc("track_event" as any, { _event_type: "dwell", _product_id: id, _dwell_ms: Math.min(ms, 600000) } as any)
           .then(() => {});
       }
     };
-  }, [id]);
+  }, [id, user?.id]);
 
+  /** Demande la connexion uniquement pour une action qui exige un compte, en gardant la sélection en cours. */
+  function requireLogin(mode?: "buy" | "cart") {
+    const back = window.location.pathname + window.location.search;
+    for (const store of [window.sessionStorage, window.localStorage]) {
+      store.setItem(RETURN_AFTER_LOGIN_KEY, back);
+      if (mode) {
+        const selection: ProductSelection = { productId: id, imageIndex: imgIdx, qty, color, size, unit, mode };
+        store.setItem(PRODUCT_SELECTION_KEY, JSON.stringify(selection));
+      }
+    }
+    toast.info("Connectez-vous ou créez un compte Client pour continuer.");
+    navigate({ to: "/auth/client" });
+  }
+
+  // Après connexion ou inscription : reprendre le produit, la variante et la quantité choisis.
+  useEffect(() => {
+    if (!user || !p) return;
+    const raw = window.sessionStorage.getItem(PRODUCT_SELECTION_KEY) ?? window.localStorage.getItem(PRODUCT_SELECTION_KEY);
+    const saved = parseProductSelection(raw, id);
+    if (!saved) return;
+    window.sessionStorage.removeItem(PRODUCT_SELECTION_KEY);
+    window.localStorage.removeItem(PRODUCT_SELECTION_KEY);
+    window.localStorage.removeItem(RETURN_AFTER_LOGIN_KEY);
+    setImgIdx(Math.min(saved.imageIndex, Math.max(0, (p.images?.length ?? 1) - 1)));
+    setQty(Math.max(1, Math.min(saved.qty, Math.max(1, p.stock ?? 1))));
+    setColor(saved.color);
+    setSize(saved.size);
+    setUnit(saved.unit);
+    setPopup(saved.mode);
+  }, [user?.id, p?.id, id]);
 
   async function reloadEngagement() {
+    if (!user) return;
     const [{ data: l }, { data: c }] = await Promise.all([
       supabase.from("product_likes").select("user_id,reaction").eq("product_id", id),
       supabase.from("product_comments").select("*").eq("product_id", id).order("created_at", { ascending: false }).limit(50),
@@ -118,13 +165,6 @@ function ProductPage() {
   useEffect(() => {
     if (p) reloadEngagement();
   }, [p, user]);
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      window.sessionStorage.setItem("mada-return-after-login", window.location.pathname + window.location.search);
-      navigate({ to: "/auth/client" });
-    }
-  }, [authLoading, user, navigate]);
 
   const variants: Variant[] = Array.isArray(p?.variants) ? p.variants : [];
   const currentVariant = variants.find((v) => v.image_index === imgIdx) ?? variants[0];
@@ -177,10 +217,10 @@ function ProductPage() {
   }
 
   async function confirmBuy() {
-    if (!user) return;
     if (currentVariant?.colors?.length && !color) return toast.error("Choisissez une couleur");
     if (currentVariant?.sizes?.length && !size) return toast.error("Choisissez une taille/pointure");
     if (currentVariant?.units?.length && !unit) return toast.error("Choisissez une unité");
+    if (!user) return requireLogin("buy");
     if (!address) return toast.error("Adresse de livraison requise");
     if (!quote) return toast.error("Livraison en cours de calcul...");
     setBuying(true);
@@ -210,7 +250,8 @@ function ProductPage() {
   }
 
   async function contactSeller() {
-    if (!user || !vendor) return;
+    if (!user) return requireLogin();
+    if (!vendor) return;
     const { data: existing } = await supabase
       .from("conversations").select("id").eq("client_id", user.id).eq("vendor_id", vendor.id).maybeSingle();
     let conversationId = existing?.id;
@@ -223,7 +264,7 @@ function ProductPage() {
   }
 
   async function toggleReaction(next: "like" | "love") {
-    if (!user) return;
+    if (!user) return requireLogin();
     if (reaction === next) {
       await supabase.from("product_likes").delete().eq("product_id", id).eq("user_id", user.id);
     } else if (reaction) {
@@ -254,7 +295,7 @@ function ProductPage() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-card/95 backdrop-blur px-4 py-3">
-        <BackButton fallback={dashboardPathForRole(role)} />
+        <BackButton fallback={user ? dashboardPathForRole(role) : "/client"} />
         <h1 className="text-sm font-black truncate flex-1">{p.title}</h1>
         <Link to="/cart" className="rounded-lg p-1 hover:bg-muted"><ShoppingCart className="h-5 w-5" /></Link>
       </header>
@@ -337,7 +378,9 @@ function ProductPage() {
               <Button onClick={postComment} size="icon" aria-label="Publier le commentaire"><Send /></Button>
             </div>
           )}
-          {comments.length === 0 ? (
+          {!user ? (
+            <p className="text-xs text-muted-foreground">Connectez-vous pour lire et publier des commentaires.</p>
+          ) : comments.length === 0 ? (
             <p className="text-xs text-muted-foreground">Aucun commentaire.</p>
           ) : (
             <div className="space-y-2">
@@ -354,7 +397,7 @@ function ProductPage() {
       </div>
 
       {/* Bottom fixed action bar */}
-      {role === "client" && (
+      {(role === "client" || (!authLoading && !user)) && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-2xl">
           <div className="mx-auto flex max-w-3xl items-center gap-2">
             <Button variant="outline" onClick={contactSeller} className="h-12 flex-1 flex-col gap-0 text-[10px]">
@@ -469,13 +512,16 @@ function ProductPage() {
               </div>
             )}
 
+            {!user && popup === "buy" && (
+              <p className="text-xs text-muted-foreground">Votre sélection sera conservée : connectez-vous ou créez un compte Client pour choisir l'adresse et payer.</p>
+            )}
             {popup === "cart" ? (
               <button onClick={confirmAddToCart} className="w-full rounded-xl bg-mada-green py-3 text-sm font-black text-secondary-foreground">
                 Ajouter au panier
               </button>
             ) : (
               <button onClick={confirmBuy} disabled={buying} className="w-full rounded-xl bg-mada-red py-3 text-sm font-black text-primary-foreground disabled:opacity-50">
-                {buying ? "Achat..." : "Confirmer l'achat"}
+                {buying ? "Achat..." : user ? "Confirmer l'achat" : "Se connecter pour acheter"}
               </button>
             )}
           </div>

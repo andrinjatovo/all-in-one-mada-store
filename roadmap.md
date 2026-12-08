@@ -43,3 +43,8 @@
 - [x] Vérifier les textes MADAO sur mobile et ordinateur (accueil, connexions et documents légaux)
 
 - [x] Vérifier le rendu et le chargement des nouveaux logos sur mobile et ordinateur (logos, favicon, manifest et icônes chargés sans erreur)
+
+# Lien produit partagé et mode invité
+- [x] Lien produit ouvert directement sans compte ; accueil Client, fiches, variantes et boutiques consultables en invité
+- [x] Connexion demandée seulement à l'achat/message/réaction ; sélection reprise après connexion
+- [x] Vérifié sur écran téléphone en visiteur (9 contrôles) et avec un Client temporaire (reprise) ; accueil extérieur toujours sans produit
